@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Z-VIDYO</title>
+    <style>
+    *{
+     font-size:5vw;   
+      
+    }
+    .search-bar {
+    width: 70%;
+    height: 25%;
+    margin: 10% auto;
+    display: flex;
+    align-items: center;
+    border-radius: 2vw;
+    border: 1vw solid #1876f3;
+    box-shadow: 0 0 0 8px rgb(24, 118, 243, .3);
+    overflow: hidden;
+}
+
+.search-bar input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    padding: 2 5vw 0 15vw;
+}
+
+.search-bar button {
+    height: 100%;
+    width: 20%;
+    background: #1876f3;
+    border: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+    header{
+     border-style:solid;   
+      width:98%;  
+       height:20vw;
+        background-color:red;
+        margin:1%;
+    }
+    nav{
+       border-style:solid;   
+      width:98%;  
+       height:30vw;
+        background-color:red; 
+        margin:1%;
+    }
+    article{
+     border-style:solid;   
+      width:70%;  
+       height:90vw;
+        background-color:red;  
+        margin:1%;        
+        float:left;
+     overflow:scroll;
+    }
+    aside{
+        border-style:solid;   
+      width:25%;  
+       height:90vw;
+        background-color:red;
+        margin:1%;
+        float:left;
+        margin-right:0%;
+     
+    }
+    footer{
+        border-style:solid;
+        float:left;
+        width:98%;
+        height:60vw;
+        background-color:red;
+        margin:1%;
+    }
+    .video-player {
+        width: 80vw;
+        height:30vw ;
+        border: none;
+     
+     margin: 6%;
+    }
+    
+    .video-item {
+        background: white;
+        margin-bottom: 3vw;
+        padding: 3vw;
+        border-radius: 2vw;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 3vw;
+    }
+    
+    .video-thumbnail {
+        width: 30vw;
+        height: 100%;
+        border-radius: 1vw;
+        object-fit: cover;
+    }
+    
+    .video-info {
+        flex: 1;
+    }
+    
+    .video-title {
+        font-size: 4vw;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 1vw;
+    }
+    
+    .video-channel {
+        font-size: 3vw;
+        color: #666;
+     
+    }
+    
+    .current-search {
+        background: white;
+        padding: 3vw;
+        border-radius: 2vw;
+        margin-bottom: 3vw;
+        text-align: center;
+        font-weight: bold;
+        font-size: 5vw;
+    }
+    
+    </style>
+</head>
+<body>
+    <header>
+        <img src="z.png"  height="90%" style="float:left;">
+   <center>  <h1 style=" margin:4vw 8vw; font-size:8vw;" >JET MÜZİK</h1></center>
+    </header>
+    
+    <nav>
+   <div class="search-bar">
+           <input type="search" id="searchInput" placeholder="Aranacak kelime...">
+           <button onclick="searchVideos()">
+               <?xml version="1.0" encoding="utf-8"?>
+               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="25" height="25">
+                   <path d="M9 2C5.1458514 2 2 5.1458514 2 9C2 12.854149 5.1458514 16 9 16C10.747998 16 12.345009 15.348024 13.574219 14.28125L14 14.707031L14 16L20 22L22 20L16 14L14.707031 14L14.28125 13.574219C15.348024 12.345009 16 10.747998 16 9C16 5.1458514 12.854149 2 9 2 z M 9 4C11.773268 4 14 6.2267316 14 9C14 11.773268 11.773268 14 9 14C6.2267316 14 4 11.773268 4 9C4 6.2267316 6.2267316 4 9 4 z" fill="#fff" />
+               </svg>
+           </button>
+       </div>
+        
+    </nav>
+     
+        <article id="articleContent">
+            <div class="current-search" id="currentSearch">
+                Arama yapın...
+            </div>
+            <div id="videoResults">
+                <!-- Videolar buraya gelecek -->
+            </div>
+        </article>
+        
+        <aside>
+         <h1>zeki devrim çaliskan</h1>
+        </aside>
+        
+        <footer>
+         <div id="videoContainer">
+            <iframe id="videoPlayer" class="video-player" src="" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+            </iframe>
+        </div>
+        </footer>
+     
+<script>
+        // 153 hatası için alternatif API anahtarı - gerçek bir API anahtarı ile değiştirin
+        const API_KEY = "AIzaSyDgK-xd8z9eLcZhhrHdIwiRhdQcg2nZBcQ";
+        
+        // Geçici test için alternatif bir API anahtarı
+        // Not: Gerçek projede kendi API anahtarınızı kullanın
+        const ALTERNATIVE_API_KEYS = [
+            "AIzaSyDgK-xd8z9eLcZhhrHdIwiRhdQcg2nZBcQ"
+        ];
+        
+        let currentApiKeyIndex = 0;
+        
+        async function searchVideos() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput.value.trim();
+            
+            if (!query) return;
+            
+            document.getElementById('currentSearch').textContent = `Aranan: ${query}`;
+            
+            document.getElementById('videoResults').innerHTML = '<div style="color:white; text-align:center; font-size:4vw;">Yükleniyor...</div>';
+            
+            try {
+                // API anahtarını dene
+                const apiKey = ALTERNATIVE_API_KEYS[currentApiKeyIndex] || API_KEY;
+                console.log("Kullanılan API Key:", apiKey);
+                
+                const response = await fetch(
+                    `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q=${encodeURIComponent(query)}&key=${apiKey}`
+                );
+                
+                if (!response.ok) {
+                    // API anahtarını değiştir
+                    currentApiKeyIndex = (currentApiKeyIndex + 1) % ALTERNATIVE_API_KEYS.length;
+                    throw new Error(`API Hatası: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.items && data.items.length > 0) {
+                    displayVideos(data.items);
+                    
+                    const firstVideoId = data.items[0].id.videoId;
+                    playVideo(firstVideoId);
+                } else {
+                    document.getElementById('videoResults').innerHTML = '<div style="color:white; text-align:center; font-size:4vw;">Video bulunamadı.</div>';
+                }
+                
+            } catch (error) {
+                console.error('Hata:', error);
+                document.getElementById('videoResults').innerHTML = `
+                    <div style="color:white; text-align:center; font-size:4vw; padding:3vw;">
+                        API Anahtarı Hatası<br>
+                        Lütfen kendi API anahtarınızı girin<br>
+                        <small style="font-size:3vw;">Google Cloud Console'dan YouTube Data API v3 anahtarı alın</small>
+                    </div>
+                `;
+                
+                // Demo videoları göster
+                showDemoVideos();
+            }
+        }
+        
+        function displayVideos(videos) {
+            const videoResults = document.getElementById('videoResults');
+            videoResults.innerHTML = '';
+            
+            videos.forEach(video => {
+                const videoItem = document.createElement('div');
+                videoItem.className = 'video-item';
+                videoItem.onclick = () => playVideo(video.id.videoId);
+                
+                const thumbnail = video.snippet.thumbnails.medium ? video.snippet.thumbnails.medium.url : video.snippet.thumbnails.default.url;
+                
+                videoItem.innerHTML = `
+                    <img src="${thumbnail}" alt="${video.snippet.title}" class="video-thumbnail">
+                    <div class="video-info">
+                        <div class="video-title">${video.snippet.title}</div>
+                        <div class="video-channel">${video.snippet.channelTitle}</div>
+                    </div>
+                `;
+                
+                videoResults.appendChild(videoItem);
+            });
+        }
+        
+        function playVideo(videoId) {
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            // 153 hatası için alternatif oynatma yöntemi
+            // Doğrudan YouTube linkini kullan
+            videoPlayer.src = `https://www.yout-ube.com/embed/${videoId}`;
+            
+            // Alternatif: YouTube'da aç
+            // window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+        }
+        
+        function showDemoVideos() {
+            const videoResults = document.getElementById('videoResults');
+            videoResults.innerHTML = `
+                `;
+        }
+        
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchVideos();
+            }
+        });
+        
+        window.onload = function() {
+            // Sayfa yüklendiğinde demo göster
+            document.getElementById('currentSearch').textContent = 'Örnek: Müzik videoları';
+            showDemoVideos();
+            playVideo('dQw4w9WgXcQ');
+        }
+        
+        // API anahtarını değiştir butonu
+        function changeApiKey() {
+            currentApiKeyIndex = (currentApiKeyIndex + 1) % ALTERNATIVE_API_KEYS.length;
+            alert(`API Anahtarı değiştirildi: ${currentApiKeyIndex + 1}. anahtar kullanılıyor`);
+        }
+    </script>
+
+</body>
+</html>
